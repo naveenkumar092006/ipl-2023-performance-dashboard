@@ -13,7 +13,7 @@ const nav = [{id:"overview",label:"Overview",icon:BarChart3},{id:"teams",label:"
 function App(){
  const [a,setA]=useState(null), [page,setPage]=useState("overview"), [detail,setDetail]=useState(null), [teamFilter,setTeamFilter]=useState("All teams"), [venueFilter,setVenueFilter]=useState("All venues"), [search,setSearch]=useState(""), [searchOpen,setSearchOpen]=useState(false), [mobileNav,setMobileNav]=useState(false), [loading,setLoading]=useState(true);
  const searchRef=useRef(null);
- useEffect(()=>{fetch("/data/ipl2023.json").then(r=>r.json()).then(d=>{setA(buildAnalytics(d));setTimeout(()=>setLoading(false),180)}).catch(e=>console.error(e));},[]);
+ useEffect(()=>{fetch(`${import.meta.env.BASE_URL}data/ipl2023.json`).then(r=>r.json()).then(d=>{setA(buildAnalytics(d));setTimeout(()=>setLoading(false),180)}).catch(e=>console.error(e));},[]);
  useEffect(()=>{const onKeyDown=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setSearchOpen(true);searchRef.current?.focus()}};window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown)},[]);
  const filtered=useMemo(()=>{if(!a)return null;const selected=a.matches.filter(m=>(teamFilter==="All teams"||m.teams.includes(teamFilter))&&(venueFilter==="All venues"||m.venue===venueFilter));const ids=new Set(selected.map(m=>m.id));const matches=selected.map(m=>({...m,date:m.date.toISOString().slice(0,10)}));return buildAnalytics({matches,deliveries:a.deliveries.filter(d=>ids.has(d.matchId))})},[a,teamFilter,venueFilter]);
  const open=(kind,item)=>{setDetail({kind,item});setPage(kind);setMobileNav(false);};
